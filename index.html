@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Media Perkalian Kelas 2 SD</title>
+<meta name="claude:search" content="Media pembelajaran interaktif perkalian untuk kelas 2 SD. Siswa melihat penjumlahan berulang, mengisi kotak dengan buku, dan menjawab kuis. Bergaya papan tulis sekolah dengan tokoh anak.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;background:#bfd49a;color:#23402f;font-family:Fredoka,system-ui,sans-serif;text-align:center}
+main{max-width:760px;margin:auto;padding:12px}
+h1{font-size:1.35rem;margin:4px 0 10px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;background:#f57c14;color:#fff;padding:9px 16px;box-shadow:0 3px 0 #b95605}
+button:focus-visible,input:focus-visible{outline:3px solid #1d4ed8}
+nav{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
+nav button[aria-pressed=true]{background:#0b5137;box-shadow:0 3px 0 #052b1d}
+.papan{background:#0b5137;border:8px solid #d9772f;border-radius:6px;color:#fff;padding:14px 8px;min-height:330px}
+.baris{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:8px 0}
+.anak{display:flex;flex-direction:column;align-items:center;width:68px}
+svg{width:48px;height:48px}
+.benda{font-size:1.5rem;line-height:1.2;min-height:1.8rem}
+.besar{font-size:1.8rem}
+.kotak{width:68px;min-height:70px;border:2px dashed #9fd3bb;border-radius:8px;background:none;box-shadow:none;padding:2px;font-size:1.25rem}
+input{font:inherit;font-size:1.4rem;width:62px;text-align:center;border:2px solid #9fd3bb;border-radius:8px;background:#fff;color:#23402f;padding:4px}
+#buku{font-size:2.6rem;background:#fff;touch-action:none;user-select:none}
+.bayang{position:fixed;font-size:2.6rem;pointer-events:none;transform:translate(-50%,-50%)}
+.kontrol{display:flex;gap:10px;justify-content:center;margin-top:12px}
+#pesan{min-height:1.5em;font-size:1.15rem;color:#ffe27a;margin:8px 0 0}
+p{margin:6px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Ayo belajar perkalian, kelas 2 SD</h1>
+<nav><button data-h="materi">Materi</button><button data-h="latihan">Latihan</button><button data-h="kuis">Kuis</button></nav>
+<section class="papan" id="isi"></section>
+<div class="kontrol" id="kontrol"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s), isi=$('#isi'), ktr=$('#kontrol');
+const nama=['Dito','Sari','Bima','Nina','Raju'];
+function wajah(i){const r=['#3b2418','#5a3320','#222','#6b3b1f','#2d1c14'][i];return `<svg viewBox="0 0 50 50" aria-hidden="true">${i%2?`<circle cx="7" cy="24" r="7" fill="${r}"/><circle cx="43" cy="24" r="7" fill="${r}"/>`:''}<circle cx="25" cy="27" r="19" fill="#ffd2a8"/><path d="M6 27Q5 5 25 6T44 27Q34 24 29 14Q20 25 6 27" fill="${r}"/><circle cx="18" cy="30" r="2.6"/><circle cx="32" cy="30" r="2.6"/><path d="M19 37q6 5 12 0" fill="none" stroke="#a03a2a" stroke-width="2"/></svg>`}
+let audio;
+function bunyi(...n){try{audio=audio||new AudioContext();n.forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.12;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
+function tombol(t,f){const b=document.createElement('button');b.textContent=t;b.onclick=f;ktr.append(b)}
+const pesan=t=>$('#pesan').textContent=t;
+const deret=(isiKotak,n,akhir)=>Array.from({length:n},(_,i)=>isiKotak(i)).join('<span class="besar">+</span>')+'<span class="besar">=</span>'+akhir;
+
+const contoh=[[3,2,'✈️','pesawat kertas'],[4,2,'🍎','apel'],[2,5,'⭐','bintang'],[5,3,'🎈','balon']];
+let c=0,l=0;
+function materi(){
+ const [a,b,e,n]=contoh[c];
+ isi.innerHTML=`<p>${a} anak, masing-masing punya ${b} ${n}.</p>
+ <div class="baris">${deret(i=>`<div class="anak">${wajah(i)}${nama[i]}<div class="benda">${e.repeat(b)}</div></div>`,a,`<span class="besar">?</span>`)}</div>
+ <div class="baris besar" id="h"></div><p id="pesan" aria-live="polite">Tekan “Hitung” untuk melihat jawabannya.</p>`;
+ ktr.innerHTML='';
+ tombol('◀ Sebelumnya',()=>{c=(c+contoh.length-1)%contoh.length;materi()});
+ tombol('Hitung',()=>{$('#h').innerHTML=Array(a).fill(b).join(' + ')+' = '+a*b;pesan(`${b} ditambah ${a} kali, ditulis ${a} × ${b} = ${a*b}`);bunyi(523,659,784)});
+ tombol('Berikutnya ▶',()=>{c=(c+1)%contoh.length;materi()});
+}
+
+const soal=[[4,3],[3,4],[5,2],[2,4]];
+function latihan(){
+ const [a,b]=soal[l], jml=Array(a).fill(0);
+ const inp=(id,label)=>`<input id="${id}" inputmode="numeric" maxlength="2" aria-label="${label}">`;
+ isi.innerHTML=`<p>Beri setiap anak <b>${b} buku</b>. Seret buku ke kotak, atau ketuk kotaknya.</p>
+ <button id="buku" aria-label="Buku, seret ke kotak">📘</button>
+ <div class="baris">${Array.from({length:a},(_,i)=>`<div class="anak">${wajah(i)}<button class="kotak" data-i="${i}" aria-label="Kotak ${nama[i]}"></button></div>`).join('')}</div>
+ <div class="baris">${deret(i=>inp('n'+i,'Jumlah buku '+nama[i]),a,inp('total','Jumlah semua'))}</div>
+ <div class="baris">Bentuk perkalian: ${inp('x','Banyak anak')}<span class="besar">×</span>${inp('y','Buku tiap anak')}<span class="besar">=</span>${inp('z','Hasil')}</div>
+ <p id="pesan" aria-live="polite"></p>`;
+ const kotak=[...isi.querySelectorAll('.kotak')];
+ const tambah=i=>{if(jml[i]>=6)return;jml[i]++;kotak[i].textContent='📘'.repeat(jml[i]);bunyi(440)};
+ kotak.forEach((k,i)=>k.onclick=()=>tambah(i));
+ const buku=$('#buku');let bayang;
+ const lepas=()=>{bayang&&bayang.remove();bayang=null};
+ const geser=e=>{bayang.style.left=e.clientX+'px';bayang.style.top=e.clientY+'px'};
+ buku.onpointerdown=e=>{buku.setPointerCapture(e.pointerId);bayang=document.createElement('div');bayang.className='bayang';bayang.textContent='📘';document.body.append(bayang);geser(e)};
+ buku.onpointermove=e=>bayang&&geser(e);
+ buku.onpointerup=e=>{lepas();const k=document.elementFromPoint(e.clientX,e.clientY)?.closest('.kotak');if(k)tambah(+k.dataset.i)};
+ buku.onpointercancel=lepas;
+ ktr.innerHTML='';
+ tombol('Periksa jawaban',()=>{
+  const v=id=>Number($('#'+id).value);
+  let salah='';
+  if(jml.some(j=>j!==b))salah=`Setiap kotak harus berisi ${b} buku. Tekan “Ulangi” kalau kelebihan.`;
+  else if(jml.some((_,i)=>v('n'+i)!==b)||v('total')!==a*b)salah='Coba hitung lagi penjumlahannya.';
+  else if(v('x')!==a||v('y')!==b||v('z')!==a*b)salah='Perkaliannya: banyak anak × buku tiap anak = jumlah semua.';
+  pesan(salah||`Hebat! ${a} × ${b} = ${a*b} 🎉`);salah?bunyi(220,180):bunyi(523,659,784,1047);
+ });
+ tombol('Ulangi',latihan);
+ tombol('Soal lain ▶',()=>{l=(l+1)%soal.length;latihan()});
+}
+
+const tanya=[[2,3],[3,3],[4,2],[5,4],[3,5]];
+let q=0,skor=0;
+function kuis(){
+ ktr.innerHTML='';
+ if(q>=tanya.length){isi.innerHTML=`<p class="besar">Nilaimu ${skor*20}</p><p>${skor} dari ${tanya.length} jawaban benar.</p>`;tombol('Main lagi',()=>{q=skor=0;kuis()});return}
+ const [a,b]=tanya[q], h=a*b, opsi=[h,h+b,h-a].sort(()=>Math.random()-.5);
+ isi.innerHTML=`<p>Soal ${q+1} dari ${tanya.length}</p><p class="benda">${Array(a).fill('🍬'.repeat(b)).join(' &nbsp; ')}</p><p class="besar">${a} × ${b} = ?</p><div class="baris">${opsi.map(o=>`<button class="besar">${o}</button>`).join('')}</div><p id="pesan" aria-live="polite"></p>`;
+ const bs=[...isi.querySelectorAll('.baris button')];
+ bs.forEach(x=>x.onclick=()=>{
+  bs.forEach(y=>y.disabled=true);
+  const benar=+x.textContent===h;if(benar)skor++;
+  pesan(benar?'Benar! 🎉':`Belum tepat. Jawabannya ${h}.`);benar?bunyi(659,880):bunyi(220,180);
+  tombol(q+1<tanya.length?'Soal berikutnya':'Lihat nilai',()=>{q++;kuis()});
+ });
+}
+
+const hal={materi,latihan,kuis};
+function buka(h){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===h));hal[h]()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>buka(b.dataset.h));
+buka('materi');
+</script>
+</body>
+</html>
